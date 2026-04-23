@@ -63,16 +63,8 @@ Parse & Normalize RSS Feeds
       ▼
 Filter Employee-Relevant Content
       │
-      ▼ (2 parallel sort passes)
-┌──────────────────────────────────┐
-Top 10 Must-Know    Top 10 Latest
-└──────────────────────────────────┘
-      │
       ▼
-Merge Must-Know + Latest
-      │
-      ▼
-Prepare Data for AI
+Prepare Data for AI  (sorts by relevance + date internally)
       │
       ▼
 AI Agent: Employee Awareness (GPT-4o)
@@ -82,6 +74,12 @@ Format as Slack Blocks
       │
       ▼
 HTTP Request: Post to Slack
+      │
+      ▼
+Check Slack Success (ok === false?)
+      │
+      ├─ true ──▶ Slack DM Alert: Delivery Failed
+      └─ false ─▶ (done)
 ```
 
 ---
@@ -101,14 +99,13 @@ HTTP Request: Post to Slack
 | Merge All News Sources | Merge | Waits for all 7 feeds, combines into single stream |
 | Parse & Normalize RSS Feeds | Code | Normalises RSS/Atom formats, deduplicates by URL, drops articles >3 days old, scores relevance |
 | Filter Employee-Relevant Content | Code | Keyword filter for employee relevance; fallback to top 10 if over-filtered |
-| Top 10 Must-Know Stories | Code | Sorts by relevance score, takes top 10 |
-| Top 10 Latest Updates | Code | Sorts by publication date, takes top 10 |
-| Merge Must-Know + Latest | Merge | Combines both ranked lists for AI input |
-| Prepare Data for AI | Code | Builds structured prompt text from article data |
+| Prepare Data for AI | Code | Sorts by relevance + date in one pass, builds structured prompt text |
 | AI Agent: Employee Awareness | LangChain Agent | Orchestrates GPT-4o call with employee-focused system prompt |
 | OpenAI Chat Model (GPT-4o) | LangChain LLM | GPT-4o language model — temperature 0.4 for consistent output |
 | Format as Slack Blocks | Code | Parses AI JSON output into Slack Block Kit structure |
 | HTTP Request: Post to Slack | HTTP Request | Posts Block Kit message to Slack via chat.postMessage API |
+| Check Slack Success | IF | Checks `ok` field in Slack response; routes to alert on failure |
+| Slack DM Alert: Delivery Failed | HTTP Request | Sends DM to workflow owner when Slack delivery returns ok: false |
 
 ---
 
@@ -183,7 +180,7 @@ Manually trigger the workflow. A well-formed run produces a Slack Block Kit mess
 
 **AI JSON parse failure:** If GPT-4o returns malformed JSON, `Format as Slack Blocks` catches the parse error and returns a fallback Slack message (`⚠️ Error parsing briefing`) rather than crashing.
 
-**No structured error escalation:** There is no alerting if the Slack POST fails or if all feeds return empty. This is a known gap — add an Error Trigger sub-workflow if reliability is critical.
+**Slack delivery escalation:** If Slack returns `ok: false`, the `Check Slack Success` node routes to `Slack DM Alert: Delivery Failed`, which sends a direct message to the workflow owner. Configure the DM recipient user ID in that node before activating.
 
 ---
 
@@ -213,7 +210,7 @@ Manually trigger the workflow. A well-formed run produces a Slack Block Kit mess
 - Article deduplication is URL-based, not semantic — the same story from two sources will appear twice
 - Relevance scoring is keyword-based and has no context — "Apple" in a food article would score as relevant due to brand matching
 - No structured error log — failures are visible in n8n execution history only, not queryable
-- No acknowledgement if the Slack POST fails (HTTP 200 from Slack does not guarantee message delivery — check `ok: true` in response)
+- Slack DM alert requires a valid Slack user ID in `Slack DM Alert: Delivery Failed` — defaults to a placeholder until configured
 - Server timezone affects delivery time — verify `triggerAtHour: 9` resolves to 9 AM in your local timezone
 
 ---
@@ -222,7 +219,7 @@ Manually trigger the workflow. A well-formed run produces a Slack Block Kit mess
 
 See [changelog.md](changelog.md) for full version history.
 
-**Latest:** v1.0 — 2026-04-23 — Initial production release
+**Latest:** v1.1 — 2026-04-23 — Removed redundant sort/merge nodes; added Slack delivery error escalation
 
 ---
 

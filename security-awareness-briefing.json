@@ -1,15 +1,9 @@
 {
-  "name": "RSS/OpenAI - Security Awareness Briefing V1.0",
+  "name": "RSS/OpenAI - Security Awareness Briefing V1.1",
   "nodes": [
     {
       "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "triggerAtHour": 9
-            }
-          ]
-        }
+        "rule": { "interval": [{ "triggerAtHour": 9 }] }
       },
       "id": "04387d76-e4bc-4234-a517-05715dee2b3a",
       "name": "Daily at 9 AM",
@@ -18,10 +12,7 @@
       "position": [256, 592]
     },
     {
-      "parameters": {
-        "url": "https://www.bleepingcomputer.com/feed/",
-        "options": { "timeout": 30000 }
-      },
+      "parameters": { "url": "https://www.bleepingcomputer.com/feed/", "options": { "timeout": 30000 } },
       "id": "a89d91b7-814f-47af-88d4-d8aba09e439e",
       "name": "BleepingComputer RSS",
       "type": "n8n-nodes-base.httpRequest",
@@ -30,10 +21,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "parameters": {
-        "url": "https://www.theverge.com/cybersecurity/rss/index.xml",
-        "options": { "timeout": 30000 }
-      },
+      "parameters": { "url": "https://www.theverge.com/cybersecurity/rss/index.xml", "options": { "timeout": 30000 } },
       "id": "b42e2843-1b6a-4d8f-82af-f29fd00a0e3f",
       "name": "The Verge (Cybersecurity) RSS",
       "type": "n8n-nodes-base.httpRequest",
@@ -42,10 +30,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "parameters": {
-        "url": "https://www.wired.com/feed/category/security/latest/rss",
-        "options": { "timeout": 30000 }
-      },
+      "parameters": { "url": "https://www.wired.com/feed/category/security/latest/rss", "options": { "timeout": 30000 } },
       "id": "94bb77ae-a807-4ace-aecd-8c70f838aa11",
       "name": "Wired (Security) RSS",
       "type": "n8n-nodes-base.httpRequest",
@@ -54,10 +39,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "parameters": {
-        "url": "https://grahamcluley.com/feed/",
-        "options": { "timeout": 30000 }
-      },
+      "parameters": { "url": "https://grahamcluley.com/feed/", "options": { "timeout": 30000 } },
       "id": "84fbedc2-4026-4142-b2b0-32e654adf03f",
       "name": "Graham Cluley RSS",
       "type": "n8n-nodes-base.httpRequest",
@@ -66,10 +48,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "parameters": {
-        "url": "https://krebsonsecurity.com/feed/",
-        "options": { "timeout": 30000 }
-      },
+      "parameters": { "url": "https://krebsonsecurity.com/feed/", "options": { "timeout": 30000 } },
       "id": "e22429cb-1b96-43e1-a26a-6e0c6eee59ed",
       "name": "Krebs on Security RSS",
       "type": "n8n-nodes-base.httpRequest",
@@ -78,10 +57,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "parameters": {
-        "url": "https://www.securitymagazine.com/rss/topic/2233",
-        "options": { "timeout": 30000 }
-      },
+      "parameters": { "url": "https://www.securitymagazine.com/rss/topic/2233", "options": { "timeout": 30000 } },
       "id": "91cd396a-2456-45f8-9889-48c0d606feea",
       "name": "Security Magazine RSS",
       "type": "n8n-nodes-base.httpRequest",
@@ -90,10 +66,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "parameters": {
-        "url": "https://sec.okta.com/articles/rss.xml",
-        "options": { "timeout": 30000 }
-      },
+      "parameters": { "url": "https://sec.okta.com/articles/rss.xml", "options": { "timeout": 30000 } },
       "id": "40029b3a-7b57-40c8-8525-7b57734855dc",
       "name": "Okta Identity Blog RSS",
       "type": "n8n-nodes-base.httpRequest",
@@ -111,7 +84,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Parse and normalize RSS feeds from all security news sources\nconst items = $input.all();\nconst now = Date.now();\nconst threeDaysAgo = now - 3 * 24 * 60 * 60 * 1000;\n\nconst processedArticles = [];\nconst seenUrls = new Set();\n\nconst stripHtml = (html) => {\n  if (!html) return '';\n  return html\n    .replace(/<[^>]*>/g, '')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\");\n};\n\nconst getSourceName = (url) => {\n  if (url.includes('bleepingcomputer')) return 'BleepingComputer';\n  if (url.includes('theverge')) return 'The Verge';\n  if (url.includes('wired')) return 'Wired';\n  if (url.includes('grahamcluley')) return 'Graham Cluley';\n  if (url.includes('krebsonsecurity')) return 'Krebs on Security';\n  if (url.includes('securitymagazine')) return 'Security Magazine';\n  if (url.includes('okta')) return 'Okta Identity Blog';\n  return 'Security News';\n};\n\nfor (const item of items) {\n  try {\n    let entries = [];\n    const json = item.json;\n    \n    if (json.rss?.channel?.item) {\n      entries = Array.isArray(json.rss.channel.item) ? json.rss.channel.item : [json.rss.channel.item];\n    } else if (json.channel?.item) {\n      entries = Array.isArray(json.channel.item) ? json.channel.item : [json.channel.item];\n    } else if (json.feed?.entry) {\n      entries = Array.isArray(json.feed.entry) ? json.feed.entry : [json.feed.entry];\n    } else if (json.item) {\n      entries = Array.isArray(json.item) ? json.item : [json.item];\n    }\n    \n    for (const entry of entries.slice(0, 15)) {\n      let url = entry.link || entry.guid || entry.id;\n      if (typeof url === 'object') { url = url.href || url['#text'] || url._text; }\n      if (!url || seenUrls.has(url)) continue;\n      \n      const pubDateStr = entry.pubDate || entry.published || entry.updated || entry['dc:date'];\n      const pubDate = new Date(pubDateStr).getTime();\n      if (isNaN(pubDate) || pubDate < threeDaysAgo) continue;\n      \n      seenUrls.add(url);\n      \n      let title = entry.title;\n      if (typeof title === 'object') { title = title['#text'] || title._text || 'No title'; }\n      \n      let description = entry.description || entry.summary || entry['content:encoded'] || entry.content || '';\n      if (typeof description === 'object') { description = description['#text'] || description._text || ''; }\n      \n      let author = entry.author || entry.creator || entry['dc:creator'] || 'Unknown';\n      if (typeof author === 'object') { author = author.name || author['#text'] || 'Unknown'; }\n      \n      let categories = [];\n      if (entry.category) {\n        if (Array.isArray(entry.category)) {\n          categories = entry.category.map(c => typeof c === 'object' ? (c['#text'] || c._text || c) : c);\n        } else {\n          categories = [typeof entry.category === 'object' ? (entry.category['#text'] || entry.category._text) : entry.category];\n        }\n      }\n      \n      processedArticles.push({\n        title: stripHtml(title || 'No title'),\n        description: stripHtml(description).substring(0, 400),\n        url: url,\n        source: getSourceName(url),\n        publishedAt: pubDateStr || new Date().toISOString(),\n        author: stripHtml(author),\n        relevance: 0,\n        categories: categories.slice(0, 3)\n      });\n    }\n  } catch (error) {\n    console.error('Error processing feed:', error.message);\n  }\n}\n\nconsole.log(`Processed ${processedArticles.length} articles from ${items.length} feeds`);\n\nif (processedArticles.length === 0) {\n  return [{ json: { error: 'No articles processed', message: 'Check RSS feeds or date filters' } }];\n}\n\nconst employeeKeywords = [\n  'password', 'phishing', 'scam', 'email', 'breach', 'hack',\n  'ransomware', 'malware', 'update', 'patch', 'two-factor',\n  '2fa', 'mfa', 'authentication', 'vpn', 'remote work',\n  'social engineering', 'credential', 'data leak', 'personal data',\n  'privacy', 'security tip', 'how to', 'protect', 'warning',\n  'alert', 'employee', 'workplace', 'business', 'company'\n];\n\nconst popularCompanies = [\n  'microsoft', 'google', 'apple', 'facebook', 'meta', 'amazon',\n  'zoom', 'slack', 'dropbox', 'salesforce', 'adobe'\n];\n\nfor (const article of processedArticles) {\n  let score = 0;\n  const titleLower = article.title.toLowerCase();\n  const descLower = article.description.toLowerCase();\n  const combined = titleLower + ' ' + descLower;\n  \n  for (const keyword of employeeKeywords) {\n    if (combined.includes(keyword)) score += 10;\n  }\n  for (const company of popularCompanies) {\n    if (combined.includes(company)) score += 8;\n  }\n  \n  const hoursAgo = (now - new Date(article.publishedAt).getTime()) / (1000 * 60 * 60);\n  if (hoursAgo < 24) score += 15;\n  else if (hoursAgo < 48) score += 10;\n  \n  if (combined.includes('how to') || combined.includes('tips') || combined.includes('guide') || combined.includes('protect yourself')) {\n    score += 12;\n  }\n  \n  article.relevance = score;\n}\n\nreturn processedArticles.map(article => ({ json: article }));"
+        "jsCode": "const items = $input.all();\nconst now = Date.now();\nconst threeDaysAgo = now - 3 * 24 * 60 * 60 * 1000;\nconst processedArticles = [];\nconst seenUrls = new Set();\n\nconst stripHtml = (html) => {\n  if (!html) return '';\n  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\");\n};\n\nconst getSourceName = (url) => {\n  if (url.includes('bleepingcomputer')) return 'BleepingComputer';\n  if (url.includes('theverge')) return 'The Verge';\n  if (url.includes('wired')) return 'Wired';\n  if (url.includes('grahamcluley')) return 'Graham Cluley';\n  if (url.includes('krebsonsecurity')) return 'Krebs on Security';\n  if (url.includes('securitymagazine')) return 'Security Magazine';\n  if (url.includes('okta')) return 'Okta Identity Blog';\n  return 'Security News';\n};\n\nfor (const item of items) {\n  try {\n    let entries = [];\n    const json = item.json;\n    if (json.rss?.channel?.item) entries = Array.isArray(json.rss.channel.item) ? json.rss.channel.item : [json.rss.channel.item];\n    else if (json.channel?.item) entries = Array.isArray(json.channel.item) ? json.channel.item : [json.channel.item];\n    else if (json.feed?.entry) entries = Array.isArray(json.feed.entry) ? json.feed.entry : [json.feed.entry];\n    else if (json.item) entries = Array.isArray(json.item) ? json.item : [json.item];\n\n    for (const entry of entries.slice(0, 15)) {\n      let url = entry.link || entry.guid || entry.id;\n      if (typeof url === 'object') url = url.href || url['#text'] || url._text;\n      if (!url || seenUrls.has(url)) continue;\n      const pubDateStr = entry.pubDate || entry.published || entry.updated || entry['dc:date'];\n      const pubDate = new Date(pubDateStr).getTime();\n      if (isNaN(pubDate) || pubDate < threeDaysAgo) continue;\n      seenUrls.add(url);\n      let title = entry.title;\n      if (typeof title === 'object') title = title['#text'] || title._text || 'No title';\n      let description = entry.description || entry.summary || entry['content:encoded'] || entry.content || '';\n      if (typeof description === 'object') description = description['#text'] || description._text || '';\n      let author = entry.author || entry.creator || entry['dc:creator'] || 'Unknown';\n      if (typeof author === 'object') author = author.name || author['#text'] || 'Unknown';\n      processedArticles.push({\n        title: stripHtml(title || 'No title'),\n        description: stripHtml(description).substring(0, 400),\n        url,\n        source: getSourceName(url),\n        publishedAt: pubDateStr || new Date().toISOString(),\n        author: stripHtml(author),\n        relevance: 0\n      });\n    }\n  } catch (error) { console.error('Error processing feed:', error.message); }\n}\n\nif (processedArticles.length === 0) return [{ json: { error: 'No articles processed' } }];\n\nconst employeeKeywords = ['password','phishing','scam','email','breach','hack','ransomware','malware','update','patch','two-factor','2fa','mfa','authentication','vpn','remote work','social engineering','credential','data leak','personal data','privacy','security tip','how to','protect','warning','alert','employee','workplace','business','company'];\nconst popularCompanies = ['microsoft','google','apple','facebook','meta','amazon','zoom','slack','dropbox','salesforce','adobe'];\n\nfor (const article of processedArticles) {\n  let score = 0;\n  const combined = (article.title + ' ' + article.description).toLowerCase();\n  for (const kw of employeeKeywords) if (combined.includes(kw)) score += 10;\n  for (const co of popularCompanies) if (combined.includes(co)) score += 8;\n  const hoursAgo = (now - new Date(article.publishedAt).getTime()) / (1000 * 60 * 60);\n  if (hoursAgo < 24) score += 15; else if (hoursAgo < 48) score += 10;\n  if (combined.includes('how to') || combined.includes('tips') || combined.includes('guide')) score += 12;\n  article.relevance = score;\n}\n\nreturn processedArticles.map(article => ({ json: article }));"
       },
       "id": "63e50b1d-e498-4b4c-9219-92088a5f5e48",
       "name": "Parse & Normalize RSS Feeds",
@@ -121,7 +94,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Filter for employee-relevant security content\nconst items = $input.all();\n\nconsole.log(`📥 Received ${items.length} items to filter`);\n\nconst relevantKeywords = [\n  'password', 'phishing', 'scam', 'email', 'breach', 'ransomware',\n  'malware', 'update', 'patch', 'two-factor', '2fa', 'mfa',\n  'authentication', 'security', 'hack', 'data', 'privacy',\n  'credential', 'vpn', 'remote', 'fraud', 'alert',\n  'warning', 'leak', 'steal', 'attack', 'threat'\n];\n\nconst excludeKeywords = [\n  'nfl', 'nba', 'soccer', 'football match', 'baseball',\n  'formula 1', 'f1 race', 'golf tournament', 'tennis match',\n  'recipe collection', 'cooking show', 'restaurant review'\n];\n\nconst filteredArticles = [];\n\nfor (const item of items) {\n  const title = (item.json.title || '').toLowerCase();\n  const description = (item.json.description || '').toLowerCase();\n  const combined = title + ' ' + description;\n  \n  let shouldExclude = false;\n  for (const keyword of excludeKeywords) {\n    if (combined.includes(keyword)) { shouldExclude = true; break; }\n  }\n  if (shouldExclude) continue;\n  \n  let isRelevant = false;\n  for (const keyword of relevantKeywords) {\n    if (combined.includes(keyword)) { isRelevant = true; break; }\n  }\n  \n  if (isRelevant) filteredArticles.push(item);\n}\n\nconsole.log(`Filter: ${items.length} in → ${filteredArticles.length} out`);\n\n// Fallback: if over-filtered, pass top 10 anyway\nif (filteredArticles.length === 0 && items.length > 0) {\n  console.warn('All articles filtered out — passing top 10 unfiltered');\n  return items.slice(0, 10);\n}\n\nreturn filteredArticles;"
+        "jsCode": "const items = $input.all();\nconst relevantKeywords = ['password','phishing','scam','email','breach','ransomware','malware','update','patch','two-factor','2fa','mfa','authentication','security','hack','data','privacy','credential','vpn','remote','fraud','alert','warning','leak','steal','attack','threat'];\nconst excludeKeywords = ['nfl','nba','soccer','football match','baseball','formula 1','f1 race','golf tournament','tennis match','recipe collection','cooking show','restaurant review'];\n\nconst filtered = items.filter(item => {\n  const combined = ((item.json.title || '') + ' ' + (item.json.description || '')).toLowerCase();\n  if (excludeKeywords.some(kw => combined.includes(kw))) return false;\n  return relevantKeywords.some(kw => combined.includes(kw));\n});\n\nconsole.log(`Filter: ${items.length} in → ${filtered.length} out`);\n\nif (filtered.length === 0 && items.length > 0) {\n  console.warn('All filtered out — passing top 10 unfiltered');\n  return items.slice(0, 10);\n}\n\nreturn filtered;"
       },
       "id": "a81b8732-f83d-4b33-a5d8-c5da94396f61",
       "name": "Filter Employee-Relevant Content",
@@ -131,78 +104,47 @@
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nconst sorted = items.sort((a, b) => (b.json.relevance || 0) - (a.json.relevance || 0));\nreturn sorted.slice(0, 10).map(item => ({ json: { ...item.json, category: 'must-know' } }));"
-      },
-      "id": "eb0d9f31-0f57-4bb7-9c04-ac03028bf425",
-      "name": "Top 10 Must-Know Stories",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1888, 512]
-    },
-    {
-      "parameters": {
-        "jsCode": "const items = $input.all();\nconst sorted = items.sort((a, b) => new Date(b.json.publishedAt) - new Date(a.json.publishedAt));\nreturn sorted.slice(0, 10).map(item => ({ json: { ...item.json, category: 'latest' } }));"
-      },
-      "id": "7d389da3-bbca-4563-a0a1-ec1022143b5a",
-      "name": "Top 10 Latest Updates",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1888, 736]
-    },
-    {
-      "parameters": {},
-      "id": "1d569b61-1654-4409-992f-0e76e5f97faa",
-      "name": "Merge Must-Know + Latest",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3,
-      "position": [2176, 736]
-    },
-    {
-      "parameters": {
-        "jsCode": "// Prepare data for Employee-Friendly AI Analysis\nconst items = $input.all();\n\nconsole.log(`📥 Received ${items.length} items for AI preparation`);\n\nif (items.length === 0) {\n  return [{ json: { articleText: 'No articles available.', articleCount: 0, mustKnowCount: 0, latestCount: 0 } }];\n}\n\nconst articles = items.map(item => {\n  const json = item.json || {};\n  return {\n    title: json.title || 'Untitled Article',\n    description: (json.description || 'No description available').substring(0, 250),\n    url: json.url || '#',\n    source: json.source || 'Unknown Source',\n    category: json.category || 'general',\n    publishedAt: json.publishedAt || new Date().toISOString(),\n    relevance: json.relevance || 0\n  };\n});\n\nconst mustKnow = articles.filter(a => a.category === 'must-know').slice(0, 10);\nconst latest = articles.filter(a => a.category === 'latest').slice(0, 10);\n\nlet articleText = '=== TOP 10 MUST-KNOW SECURITY STORIES ===\\n\\n';\nmustKnow.forEach((art, idx) => {\n  articleText += `${idx + 1}. ${art.title}\\n   Source: ${art.source}\\n   Published: ${new Date(art.publishedAt).toLocaleString()}\\n   Description: ${art.description}\\n   URL: ${art.url}\\n\\n`;\n});\n\narticleText += '\\n=== TOP 10 LATEST SECURITY UPDATES ===\\n\\n';\nlatest.forEach((art, idx) => {\n  articleText += `${idx + 1}. ${art.title}\\n   Source: ${art.source}\\n   Published: ${new Date(art.publishedAt).toLocaleString()}\\n   Description: ${art.description}\\n   URL: ${art.url}\\n\\n`;\n});\n\nreturn [{ json: { articleText, articleCount: articles.length, mustKnowCount: mustKnow.length, latestCount: latest.length } }];"
+        "jsCode": "// Sort once here — replaces the previous Top 10 Must-Know + Top 10 Latest + Merge pattern\nconst items = $input.all();\n\nif (items.length === 0) {\n  return [{ json: { articleText: 'No articles available.', articleCount: 0 } }];\n}\n\nconst articles = items.map(item => ({\n  title: item.json.title || 'Untitled',\n  description: (item.json.description || '').substring(0, 250),\n  url: item.json.url || '#',\n  source: item.json.source || 'Unknown',\n  publishedAt: item.json.publishedAt || new Date().toISOString(),\n  relevance: item.json.relevance || 0\n}));\n\nconst mustKnow = [...articles].sort((a, b) => (b.relevance || 0) - (a.relevance || 0)).slice(0, 10);\nconst latest   = [...articles].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, 10);\n\nconst fmt = (art, idx) =>\n  `${idx + 1}. ${art.title}\\n   Source: ${art.source}\\n   Published: ${new Date(art.publishedAt).toLocaleString()}\\n   Description: ${art.description}\\n   URL: ${art.url}\\n\\n`;\n\nconst articleText =\n  '=== TOP 10 MUST-KNOW SECURITY STORIES ===\\n\\n' + mustKnow.map(fmt).join('') +\n  '\\n=== TOP 10 LATEST SECURITY UPDATES ===\\n\\n' + latest.map(fmt).join('');\n\nreturn [{ json: { articleText, articleCount: articles.length, mustKnowCount: mustKnow.length, latestCount: latest.length } }];"
       },
       "id": "be6be047-5ec5-4eb3-811b-83bee2970dc8",
       "name": "Prepare Data for AI",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1216, 1088]
+      "position": [1888, 624]
     },
     {
       "parameters": {
         "promptType": "define",
         "text": "={{ $json.articleText }}",
         "options": {
-          "systemMessage": "You are a friendly security awareness coach creating a daily briefing for NON-TECHNICAL employees. Your goal is to educate and empower, not overwhelm.\n\n**AUDIENCE:**\nGeneral employees with NO security background: marketing, sales, HR, executives, administrative staff.\n\n**YOUR TASK:**\nCreate an engaging, easy-to-understand security briefing with:\n- **5 MUST-KNOW STORIES** (most relevant to employees)\n- **3 PRACTICAL SECURITY TIPS** (actionable today)\n- **WHAT THIS MEANS FOR YOU** (business impact)\n\n**CRITICAL RULES FOR NON-TECHNICAL WRITING:**\n1. NO technical jargon (CVE, IOC, exploit, vulnerability)\n2. USE plain English (\"security flaw\" not \"vulnerability\")\n3. EXPLAIN like talking to a friend\n4. FOCUS on \"what should I do?\" not \"how does it work?\"\n5. RELATE to daily work activities\n6. MAKE it actionable and practical\n7. AVOID fear-mongering, be informative\n\n**OUTPUT FORMAT (MUST BE VALID JSON):**\n```json\n{\n  \"greeting\": \"Good morning! Here's what you need to know about staying safe online today.\",\n  \"mustKnowStories\": [\n    {\n      \"rank\": 1,\n      \"title\": \"Simple, clear title (no jargon)\",\n      \"source\": \"Source Name\",\n      \"summary\": \"2-3 sentences in plain English explaining what happened and why it matters\",\n      \"url\": \"https://...\",\n      \"whatThisMeans\": \"How this affects you at work\",\n      \"whatYouShouldDo\": \"One clear action you can take today\"\n    }\n  ],\n  \"securityTips\": [\n    {\n      \"tip\": \"Short, actionable tip\",\n      \"why\": \"Why this matters in 1 sentence\",\n      \"howTo\": \"Simple 2-3 step instructions\"\n    }\n  ],\n  \"whatThisMeansForYou\": \"2-3 sentences about the bigger picture\",\n  \"rememberThis\": \"One memorable takeaway for the day\"\n}\n```"
+          "systemMessage": "You are a friendly security awareness coach creating a daily briefing for NON-TECHNICAL employees. Your goal is to educate and empower, not overwhelm.\n\n**AUDIENCE:** General employees — marketing, sales, HR, executives, admin. No security background.\n\n**YOUR TASK:** Create an engaging briefing with:\n- 5 MUST-KNOW STORIES (most relevant to employees)\n- 3 PRACTICAL SECURITY TIPS (actionable today)\n- WHAT THIS MEANS FOR YOU (business impact)\n\n**RULES:**\n1. NO jargon (CVE, IOC, exploit, vulnerability)\n2. Plain English — explain like talking to a friend\n3. Focus on \"what should I do?\" not \"how does it work?\"\n4. Relate to daily work activities\n5. Actionable, not scary\n\n**OUTPUT: valid JSON only**\n```json\n{\n  \"greeting\": \"Good morning! Here's what you need to know about staying safe online today.\",\n  \"mustKnowStories\": [\n    {\n      \"rank\": 1,\n      \"title\": \"Plain English title\",\n      \"source\": \"Source Name\",\n      \"summary\": \"2-3 sentences explaining what happened and why it matters\",\n      \"url\": \"https://...\",\n      \"whatThisMeans\": \"How this affects you at work\",\n      \"whatYouShouldDo\": \"One clear action to take today\"\n    }\n  ],\n  \"securityTips\": [\n    { \"tip\": \"Short actionable tip\", \"why\": \"Why it matters\", \"howTo\": \"2-3 step instructions\" }\n  ],\n  \"whatThisMeansForYou\": \"2-3 sentences on the bigger picture\",\n  \"rememberThis\": \"One memorable takeaway\"\n}\n```"
         }
       },
       "id": "fbd0e699-17db-46fd-bfae-f6aad9d6f5ac",
       "name": "AI Agent: Employee Awareness",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
-      "position": [1488, 1088]
+      "position": [2176, 624]
     },
     {
       "parameters": {
-        "options": {
-          "maxTokens": 3000,
-          "temperature": 0.4
-        }
+        "options": { "maxTokens": 3000, "temperature": 0.4 }
       },
       "id": "12b2ed87-b856-40ec-abd4-18470e91ff89",
       "name": "OpenAI Chat Model (GPT-4o)",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1,
-      "position": [1344, 1344]
+      "position": [2176, 816]
     },
     {
       "parameters": {
-        "jsCode": "// Format Employee-Friendly Briefing as Slack Blocks\nconst aiOutput = $json.output;\nlet parsedData;\n\ntry {\n  const cleanOutput = aiOutput.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  parsedData = JSON.parse(cleanOutput);\n} catch (error) {\n  console.error('Failed to parse AI output:', error);\n  return [{ json: { text: '⚠️ *Error parsing briefing*', blocks: [] } }];\n}\n\nconst blocks = [];\n\nblocks.push({ type: 'header', text: { type: 'plain_text', text: '🔐 Daily Security Awareness Brief', emoji: true } });\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: `👋 ${parsedData.greeting}` } });\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: '📰 *MUST-KNOW SECURITY STORIES*' } });\n\nfor (let i = 0; i < Math.min(5, parsedData.mustKnowStories.length); i++) {\n  const story = parsedData.mustKnowStories[i];\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: `*${story.rank}. ${story.title}*\\n_${story.source}_\\n\\n${story.summary}\\n\\n💡 *What this means for you:* ${story.whatThisMeans}\\n\\n✅ *What you should do:* ${story.whatYouShouldDo}\\n\\n<${story.url}|Read the full story →>` }\n  });\n  if (i < 4) blocks.push({ type: 'divider' });\n}\n\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: '💡 *TODAY\\'S SECURITY TIPS*' } });\n\nfor (let i = 0; i < Math.min(3, parsedData.securityTips.length); i++) {\n  const tip = parsedData.securityTips[i];\n  blocks.push({\n    type: 'section',\n    text: { type: 'mrkdwn', text: `*Tip ${i + 1}: ${tip.tip}*\\n\\n🤔 *Why?* ${tip.why}\\n\\n📝 *How to do it:*\\n${tip.howTo}` }\n  });\n  if (i < 2) blocks.push({ type: 'divider' });\n}\n\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: `🎯 *WHAT THIS MEANS FOR YOU*\\n${parsedData.whatThisMeansForYou}` } });\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: `🔑 *REMEMBER THIS TODAY*\\n_${parsedData.rememberThis}_` } });\nblocks.push({ type: 'divider' });\nblocks.push({\n  type: 'context',\n  elements: [{ type: 'mrkdwn', text: `🔐 Daily Security Awareness • Questions? Ask your IT Security team\\n📅 ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}` }]\n});\nblocks.push({\n  type: 'actions',\n  elements: [\n    { type: 'button', text: { type: 'plain_text', text: '📚 Security Resources', emoji: true }, url: 'https://YOUR_COMPANY_SECURITY_PORTAL', style: 'primary' },\n    { type: 'button', text: { type: 'plain_text', text: '🚨 Report Phishing', emoji: true }, url: 'mailto:security@YOUR_COMPANY_DOMAIN', style: 'danger' }\n  ]\n});\n\nreturn [{ json: { blocks: blocks, text: 'Daily Security Awareness Brief' } }];"
+        "jsCode": "const aiOutput = $json.output;\nlet parsedData;\n\ntry {\n  parsedData = JSON.parse(aiOutput.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim());\n} catch (error) {\n  console.error('Failed to parse AI output:', error);\n  return [{ json: { text: '⚠️ *Error parsing briefing*', blocks: [] } }];\n}\n\nconst blocks = [];\nblocks.push({ type: 'header', text: { type: 'plain_text', text: '🔐 Daily Security Awareness Brief', emoji: true } });\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: `👋 ${parsedData.greeting}` } });\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: '📰 *MUST-KNOW SECURITY STORIES*' } });\n\nfor (let i = 0; i < Math.min(5, parsedData.mustKnowStories.length); i++) {\n  const s = parsedData.mustKnowStories[i];\n  blocks.push({ type: 'section', text: { type: 'mrkdwn', text: `*${s.rank}. ${s.title}*\\n_${s.source}_\\n\\n${s.summary}\\n\\n💡 *What this means for you:* ${s.whatThisMeans}\\n\\n✅ *What you should do:* ${s.whatYouShouldDo}\\n\\n<${s.url}|Read the full story →>` } });\n  if (i < 4) blocks.push({ type: 'divider' });\n}\n\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: '💡 *TODAY\\'S SECURITY TIPS*' } });\n\nfor (let i = 0; i < Math.min(3, parsedData.securityTips.length); i++) {\n  const t = parsedData.securityTips[i];\n  blocks.push({ type: 'section', text: { type: 'mrkdwn', text: `*Tip ${i + 1}: ${t.tip}*\\n\\n🤔 *Why?* ${t.why}\\n\\n📝 *How to do it:*\\n${t.howTo}` } });\n  if (i < 2) blocks.push({ type: 'divider' });\n}\n\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: `🎯 *WHAT THIS MEANS FOR YOU*\\n${parsedData.whatThisMeansForYou}` } });\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'section', text: { type: 'mrkdwn', text: `🔑 *REMEMBER THIS TODAY*\\n_${parsedData.rememberThis}_` } });\nblocks.push({ type: 'divider' });\nblocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `🔐 Daily Security Awareness • Questions? Ask your IT Security team\\n📅 ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}` }] });\nblocks.push({ type: 'actions', elements: [\n  { type: 'button', text: { type: 'plain_text', text: '📚 Security Resources', emoji: true }, url: 'https://YOUR_COMPANY_SECURITY_PORTAL', style: 'primary' },\n  { type: 'button', text: { type: 'plain_text', text: '🚨 Report Phishing', emoji: true }, url: 'mailto:security@YOUR_COMPANY_DOMAIN', style: 'danger' }\n]});\n\nreturn [{ json: { blocks, text: 'Daily Security Awareness Brief' } }];"
       },
       "id": "2517b0fc-ea21-4aab-8087-8a852a3580db",
       "name": "Format as Slack Blocks",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1888, 1088]
+      "position": [2464, 624]
     },
     {
       "parameters": {
@@ -211,9 +153,7 @@
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "slackApi",
         "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [{ "name": "Content-Type", "value": "application/json" }]
-        },
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"channel\": \"YOUR_SLACK_CHANNEL\",\n  \"text\": \"Daily Security Awareness Brief\",\n  \"blocks\": {{ JSON.stringify($json.blocks) }}\n}",
@@ -223,12 +163,55 @@
       "name": "HTTP Request: Post to Slack",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2176, 1088]
+      "position": [2752, 624]
     },
     {
       "parameters": {
-        "content": "## Send daily security awareness briefing to Slack\n\n**Who's it for:** Security and IT teams who want to keep non-technical employees informed about current threats without overwhelming them with jargon.\n\n**How it works:**\n1. Fires daily at 9 AM\n2. Fetches up to 15 articles each from 7 public security RSS feeds in parallel\n3. Normalises varied RSS/Atom formats, deduplicates by URL, drops articles older than 3 days\n4. Scores and filters for employee relevance (phishing, passwords, breaches, software updates)\n5. GPT-4o rewrites stories in plain English: 5 must-know stories, 3 security tips, key takeaway\n6. Posts a formatted Slack Block Kit message to your chosen channel\n\n**Requirements:**\n- OpenAI API credential (for GPT-4o)\n- Slack API credential (slackApi)\n\n**How to set up:**\n1. Attach OpenAI credential to `OpenAI Chat Model (GPT-4o)`\n2. Attach Slack API credential to `HTTP Request: Post to Slack`\n3. Set `YOUR_SLACK_CHANNEL` in `HTTP Request: Post to Slack` (e.g. `#security-awareness`)\n4. Set `YOUR_COMPANY_SECURITY_PORTAL` and `YOUR_COMPANY_DOMAIN` in `Format as Slack Blocks`\n5. Activate the workflow",
-        "height": 460,
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            {
+              "id": "slack-ok-check",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": false,
+              "operator": { "type": "boolean", "operation": "equal" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0000001-0000-4000-8000-000000000001",
+      "name": "Check Slack Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2976, 624],
+      "notes": "Slack returns ok:false on failure even with HTTP 200. True branch = delivery failed."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"channel\": \"YOUR_ALERT_CHANNEL_OR_USER_ID\",\n  \"text\": \"⚠️ *Security Awareness Briefing failed to post*\\n\\nSlack API returned `ok: false`.\\nError: `{{ $json.error }}`\\n\\nCheck the n8n execution log for details.\"\n}",
+        "options": {}
+      },
+      "id": "b0000002-0000-4000-8000-000000000002",
+      "name": "Slack DM Alert: Delivery Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3200, 480],
+      "notes": "Set YOUR_ALERT_CHANNEL_OR_USER_ID to your Slack user ID (e.g. U01234ABCDE) or a fallback channel."
+    },
+    {
+      "parameters": {
+        "content": "## Send daily security awareness briefing to Slack\n\n**Who's it for:** Security and IT teams who want to keep non-technical employees informed about current threats without overwhelming them with jargon.\n\n**How it works:**\n1. Fires daily at 9 AM\n2. Fetches up to 15 articles each from 7 public security RSS feeds in parallel\n3. Normalises, deduplicates, drops articles older than 3 days, scores for employee relevance\n4. Filters for security-relevant content (with over-filter fallback)\n5. Sorts into top-10 by relevance and top-10 by recency in one step\n6. GPT-4o rewrites stories in plain English: 5 must-know stories, 3 tips, 1 takeaway\n7. Posts to Slack; alerts you via DM if delivery fails\n\n**Requirements:**\n- OpenAI API credential\n- Slack API credential (slackApi)\n\n**How to set up:**\n1. Attach credentials to `OpenAI Chat Model (GPT-4o)` and both HTTP Request nodes\n2. Set `YOUR_SLACK_CHANNEL` in `HTTP Request: Post to Slack`\n3. Set `YOUR_ALERT_CHANNEL_OR_USER_ID` in `Slack DM Alert: Delivery Failed`\n4. Set `YOUR_COMPANY_SECURITY_PORTAL` and `YOUR_COMPANY_DOMAIN` in `Format as Slack Blocks`",
+        "height": 440,
         "width": 500,
         "color": 3
       },
@@ -240,7 +223,7 @@
     },
     {
       "parameters": {
-        "content": "## 1. Trigger\n\nFires daily at 9 AM and fans out immediately to all 7 RSS feeds in parallel. Each feed node has `onError: continueRegularOutput` — a dead or slow feed does not kill the run.",
+        "content": "## 1. Trigger\n\nFires daily at 9 AM and fans out to all 7 RSS feeds in parallel. Each feed has `onError: continueRegularOutput` — a dead feed does not kill the run.",
         "height": 180,
         "width": 300,
         "color": 4
@@ -253,7 +236,7 @@
     },
     {
       "parameters": {
-        "content": "## 2. RSS Collection\n\n7 public security feeds fetched in parallel (no API keys). Merge node waits for all 7 inputs before continuing. If a feed times out after 30s, that input arrives empty — the merge still completes.",
+        "content": "## 2. RSS Collection\n\n7 public feeds (no API keys). Merge waits for all 7. A feed that times out at 30s arrives empty — the merge still completes.",
         "height": 180,
         "width": 300,
         "color": 4
@@ -266,29 +249,29 @@
     },
     {
       "parameters": {
-        "content": "## 3. Parse, Filter & Rank\n\nNormalises RSS and Atom feed formats, deduplicates by URL, drops articles >3 days old. Keyword scoring for employee relevance. Two sort passes: top 10 by relevance score + top 10 by recency. Fallback: if all filtered out, top 10 pass through unfiltered.",
+        "content": "## 3. Parse, Filter & Rank\n\nNormalises RSS/Atom, deduplicates by URL, scores relevance. Filter removes non-security content (fallback: top 10 pass through if all filtered). Single sort step produces both ranked lists for the AI prompt.",
         "height": 180,
-        "width": 340,
+        "width": 680,
         "color": 4
       },
       "id": "a0000004-0000-4000-8000-000000000004",
       "name": "Section 3 - Parse Filter Rank",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [908, 292]
+      "position": [1228, 404]
     },
     {
       "parameters": {
-        "content": "## 4. AI Briefing & Slack Output\n\nGPT-4o rewrites articles into plain English for non-technical staff. Output is strict JSON parsed into Slack Block Kit. Posted via Slack API (HTTP Request with slackApi credential). Update channel, security portal URL, and phishing report email before activating.",
+        "content": "## 4. AI Briefing, Output & Error Check\n\nGPT-4o rewrites into plain English (strict JSON output). Format node builds Slack Block Kit. Posted via Slack API. `Check Slack Success` reads `ok` from the response — false triggers a DM alert.",
         "height": 180,
-        "width": 340,
+        "width": 700,
         "color": 4
       },
       "id": "a0000005-0000-4000-8000-000000000005",
-      "name": "Section 4 - AI and Output",
+      "name": "Section 4 - AI Output Error",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1196, 868]
+      "position": [2156, 404]
     }
   ],
   "pinData": {},
@@ -304,34 +287,30 @@
         { "node": "Okta Identity Blog RSS", "type": "main", "index": 0 }
       ]]
     },
-    "BleepingComputer RSS": { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 0 }]] },
-    "The Verge (Cybersecurity) RSS": { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 1 }]] },
-    "Wired (Security) RSS": { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 2 }]] },
-    "Graham Cluley RSS": { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 3 }]] },
-    "Krebs on Security RSS": { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 4 }]] },
-    "Security Magazine RSS": { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 5 }]] },
-    "Okta Identity Blog RSS": { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 6 }]] },
-    "Merge All News Sources": { "main": [[{ "node": "Parse & Normalize RSS Feeds", "type": "main", "index": 0 }]] },
-    "Parse & Normalize RSS Feeds": { "main": [[{ "node": "Filter Employee-Relevant Content", "type": "main", "index": 0 }]] },
-    "Filter Employee-Relevant Content": {
-      "main": [[
-        { "node": "Top 10 Must-Know Stories", "type": "main", "index": 0 },
-        { "node": "Top 10 Latest Updates", "type": "main", "index": 0 }
-      ]]
-    },
-    "Top 10 Must-Know Stories": { "main": [[{ "node": "Merge Must-Know + Latest", "type": "main", "index": 0 }]] },
-    "Top 10 Latest Updates": { "main": [[{ "node": "Merge Must-Know + Latest", "type": "main", "index": 1 }]] },
-    "Merge Must-Know + Latest": { "main": [[{ "node": "Prepare Data for AI", "type": "main", "index": 0 }]] },
-    "Prepare Data for AI": { "main": [[{ "node": "AI Agent: Employee Awareness", "type": "main", "index": 0 }]] },
-    "AI Agent: Employee Awareness": { "main": [[{ "node": "Format as Slack Blocks", "type": "main", "index": 0 }]] },
-    "OpenAI Chat Model (GPT-4o)": { "ai_languageModel": [[{ "node": "AI Agent: Employee Awareness", "type": "ai_languageModel", "index": 0 }]] },
-    "Format as Slack Blocks": { "main": [[{ "node": "HTTP Request: Post to Slack", "type": "main", "index": 0 }]] }
+    "BleepingComputer RSS":            { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 0 }]] },
+    "The Verge (Cybersecurity) RSS":   { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 1 }]] },
+    "Wired (Security) RSS":            { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 2 }]] },
+    "Graham Cluley RSS":               { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 3 }]] },
+    "Krebs on Security RSS":           { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 4 }]] },
+    "Security Magazine RSS":           { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 5 }]] },
+    "Okta Identity Blog RSS":          { "main": [[{ "node": "Merge All News Sources", "type": "main", "index": 6 }]] },
+    "Merge All News Sources":          { "main": [[{ "node": "Parse & Normalize RSS Feeds", "type": "main", "index": 0 }]] },
+    "Parse & Normalize RSS Feeds":     { "main": [[{ "node": "Filter Employee-Relevant Content", "type": "main", "index": 0 }]] },
+    "Filter Employee-Relevant Content":{ "main": [[{ "node": "Prepare Data for AI", "type": "main", "index": 0 }]] },
+    "Prepare Data for AI":             { "main": [[{ "node": "AI Agent: Employee Awareness", "type": "main", "index": 0 }]] },
+    "AI Agent: Employee Awareness":    { "main": [[{ "node": "Format as Slack Blocks", "type": "main", "index": 0 }]] },
+    "OpenAI Chat Model (GPT-4o)":      { "ai_languageModel": [[{ "node": "AI Agent: Employee Awareness", "type": "ai_languageModel", "index": 0 }]] },
+    "Format as Slack Blocks":          { "main": [[{ "node": "HTTP Request: Post to Slack", "type": "main", "index": 0 }]] },
+    "HTTP Request: Post to Slack":     { "main": [[{ "node": "Check Slack Success", "type": "main", "index": 0 }]] },
+    "Check Slack Success": {
+      "main": [
+        [{ "node": "Slack DM Alert: Delivery Failed", "type": "main", "index": 0 }],
+        []
+      ]
+    }
   },
   "active": false,
-  "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
+  "settings": { "executionOrder": "v1", "binaryMode": "separate" },
   "staticData": null,
   "meta": null,
   "pinData": {},
