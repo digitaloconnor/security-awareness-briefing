@@ -1,0 +1,88 @@
+{
+  "_description": "Test payloads for security-awareness-briefing. Inject at the Parse & Normalize RSS Feeds node to test without live feeds.",
+  "tests": [
+    {
+      "_name": "Normal run — mixed relevance articles",
+      "_inject_at": "Parse & Normalize RSS Feeds (use pinData on Merge All News Sources)",
+      "_expected": "Filter should pass ~4 of 5 articles. Must-Know list topped by phishing article (highest keyword score). Slack message posts successfully.",
+      "articles": [
+        {
+          "title": "New phishing campaign targets Microsoft 365 users via fake login pages",
+          "description": "Attackers are sending emails impersonating Microsoft IT support, directing employees to credential-harvesting pages that closely mimic the real Office 365 login screen.",
+          "url": "https://www.bleepingcomputer.com/example-phishing-365",
+          "source": "BleepingComputer",
+          "publishedAt": "2026-04-23T08:00:00Z",
+          "author": "Lawrence Abrams",
+          "relevance": 0,
+          "categories": ["phishing", "microsoft", "email"]
+        },
+        {
+          "title": "Patch Tuesday: Microsoft fixes 80 vulnerabilities including two actively exploited",
+          "description": "This month's Patch Tuesday addresses 80 security issues across Windows, Office, and Azure. Two are already being used in attacks in the wild.",
+          "url": "https://krebsonsecurity.com/example-patch-tuesday",
+          "source": "Krebs on Security",
+          "publishedAt": "2026-04-22T14:00:00Z",
+          "author": "Brian Krebs",
+          "relevance": 0,
+          "categories": ["patch", "windows", "update"]
+        },
+        {
+          "title": "How to spot a fake job offer on LinkedIn",
+          "description": "Scammers are increasingly using LinkedIn to target job seekers with fake offers designed to steal personal information or install malware.",
+          "url": "https://grahamcluley.com/example-linkedin-scam",
+          "source": "Graham Cluley",
+          "publishedAt": "2026-04-23T06:30:00Z",
+          "author": "Graham Cluley",
+          "relevance": 0,
+          "categories": ["scam", "social engineering", "linkedin"]
+        },
+        {
+          "title": "Major retailer confirms customer data breach affecting 2 million accounts",
+          "description": "A well-known online retailer disclosed that attackers accessed customer names, email addresses, and hashed passwords following an SQL injection attack.",
+          "url": "https://www.securitymagazine.com/example-breach",
+          "source": "Security Magazine",
+          "publishedAt": "2026-04-22T10:00:00Z",
+          "author": "Security Magazine Staff",
+          "relevance": 0,
+          "categories": ["breach", "data leak", "retail"]
+        },
+        {
+          "title": "Premier League transfer window results — summer 2026",
+          "description": "All the confirmed deals from the summer transfer window including fees and contract lengths.",
+          "url": "https://example-sports.com/transfer-window",
+          "source": "Sports Daily",
+          "publishedAt": "2026-04-23T09:00:00Z",
+          "author": "Sports Desk",
+          "relevance": 0,
+          "categories": ["sport", "football"]
+        }
+      ],
+      "_expected_filter_result": "4 articles pass (football article excluded). Phishing article scores highest on relevance."
+    },
+    {
+      "_name": "Over-filter fallback — no keywords match",
+      "_inject_at": "Filter Employee-Relevant Content",
+      "_expected": "All articles have no matching relevance keywords. Fallback activates and passes top 10 through unfiltered. No empty output.",
+      "articles": [
+        {
+          "title": "Quarterly earnings report summary for tech sector",
+          "description": "Overview of financial results from major technology companies in Q1 2026.",
+          "url": "https://example.com/earnings",
+          "source": "Financial Times",
+          "publishedAt": "2026-04-23T07:00:00Z",
+          "author": "FT Staff",
+          "relevance": 0,
+          "categories": ["finance"]
+        }
+      ],
+      "_expected_filter_result": "Fallback triggers. Article passes through. AI briefing generated with limited material."
+    },
+    {
+      "_name": "AI output parse failure simulation",
+      "_inject_at": "Format as Slack Blocks (mock $json.output with malformed JSON)",
+      "_expected": "Code node catches JSON.parse error. Returns fallback Slack message with error text. Does not crash the execution.",
+      "mock_ai_output": "Here are today's top security stories: 1. Phishing attack detected...",
+      "_expected_result": "Slack message reads: ⚠️ Error parsing briefing"
+    }
+  ]
+}
